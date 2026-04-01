@@ -1,4 +1,4 @@
-# ChessApp — TODO
+# ClaudeChess — TODO
 
 ## MVP (v1.0)
 - [x] Project scaffold (WPF, MVVM)
@@ -29,8 +29,31 @@
 - [ ] Alpha-beta pruning
 - [ ] Difficulty selector (Easy / Medium / Hard)
 
+## v1.3 — Analysis & Training
+- [ ] Move timer / clock (blitz / rapid / classical modes)
+- [ ] Highlight last move on the board
+- [ ] Show captured pieces panel
+- [ ] Draw offers (50-move rule, threefold repetition detection)
+- [ ] FEN import/export
+
 ## v2.0 — Polish
 - [ ] Custom piece themes (SVG)
 - [ ] Board color themes
-- [ ] Online play (SignalR)
+- [ ] Animated piece movement
+- [ ] Keyboard navigation (arrow keys for move history)
+- [ ] Accessibility: screen-reader friendly board announcements
+
+## v2.1 — AI Improvements
+- [ ] Opening book (ECO codes)
+- [ ] Iterative deepening with time control
+- [ ] Transposition table (Zobrist hashing)
+- [ ] Quiescence search to avoid horizon effect
+- [ ] Stockfish integration via UCI protocol
+
+## v3.0 — Multiplayer & Social
+- [ ] Online play (SignalR hub)
+- [ ] Matchmaking lobby
 - [ ] ELO rating system
+- [ ] Spectator mode
+- [ ] Game analysis with engine evaluation bar
+- [ ] Puzzle / tactics trainer mode
