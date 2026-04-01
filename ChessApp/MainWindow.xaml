@@ -1,0 +1,146 @@
+<Window x:Class="ChessApp.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="ChessApp" Height="680" Width="900"
+        MinHeight="600" MinWidth="800"
+        Background="#2B2B2B"
+        WindowStartupLocation="CenterScreen">
+
+    <Window.Resources>
+        <Style x:Key="SquareStyle" TargetType="Button">
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Margin" Value="0"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="FontFamily" Value="Segoe UI Symbol"/>
+            <Setter Property="FontSize" Value="42"/>
+            <Setter Property="Foreground" Value="#1A1A1A"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Command" Value="{Binding DataContext.SquareClickCommand,
+                RelativeSource={RelativeSource AncestorType=ItemsControl}}"/>
+            <Setter Property="CommandParameter" Value="{Binding}"/>
+            <Setter Property="Background" Value="{Binding Background}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="Transparent" BorderThickness="0">
+                            <TextBlock Text="{Binding Glyph}"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center"
+                                       FontSize="{TemplateBinding FontSize}"
+                                       FontFamily="{TemplateBinding FontFamily}"
+                                       Foreground="{TemplateBinding Foreground}"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="12">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" MinWidth="480"/>
+            <ColumnDefinition Width="12"/>
+            <ColumnDefinition Width="200"/>
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Title -->
+        <TextBlock Grid.Column="0" Grid.Row="0"
+                   Text="♟ ChessApp"
+                   FontSize="22" FontWeight="Bold"
+                   Foreground="White"
+                   Margin="0,0,0,10"/>
+
+        <!-- Chess board -->
+        <Border Grid.Column="0" Grid.Row="1"
+                BorderBrush="#555" BorderThickness="2"
+                HorizontalAlignment="Left" VerticalAlignment="Top">
+            <ItemsControl ItemsSource="{Binding Squares}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <UniformGrid Rows="8" Columns="8"/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Button Style="{StaticResource SquareStyle}"
+                                Width="60" Height="60"
+                                Background="{Binding Background}"/>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </Border>
+
+        <!-- Status bar -->
+        <Border Grid.Column="0" Grid.Row="2"
+                Background="#3C3C3C" CornerRadius="4"
+                Padding="10,6" Margin="0,10,0,0">
+            <TextBlock Text="{Binding StatusText}"
+                       FontSize="15" FontWeight="SemiBold"
+                       Foreground="White"/>
+        </Border>
+
+        <!-- Right panel -->
+        <StackPanel Grid.Column="2" Grid.Row="0" Grid.RowSpan="3">
+
+            <!-- New Game button -->
+            <Button Command="{Binding NewGameCommand}"
+                    Height="38" Margin="0,0,0,14"
+                    BorderThickness="0" Cursor="Hand">
+                <Button.Style>
+                    <Style TargetType="Button">
+                        <Setter Property="Background" Value="#4CAF50"/>
+                        <Setter Property="Foreground" Value="White"/>
+                        <Setter Property="FontSize" Value="14"/>
+                        <Setter Property="FontWeight" Value="Bold"/>
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="Button">
+                                    <Border Background="{TemplateBinding Background}"
+                                            CornerRadius="5" Padding="8,4">
+                                        <ContentPresenter HorizontalAlignment="Center"
+                                                          VerticalAlignment="Center"/>
+                                    </Border>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                        <Style.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="#388E3C"/>
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </Button.Style>
+                <TextBlock Text="New Game" Foreground="White"
+                           FontSize="14" FontWeight="Bold"/>
+            </Button>
+
+            <!-- Move history -->
+            <TextBlock Text="Move History"
+                       Foreground="#BBBBBB" FontSize="12"
+                       Margin="0,0,0,4"/>
+            <Border Background="#3C3C3C" CornerRadius="4"
+                    Height="480">
+                <ScrollViewer VerticalScrollBarVisibility="Auto"
+                              Padding="8">
+                    <ItemsControl ItemsSource="{Binding MoveHistory}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding}"
+                                           Foreground="#DDDDDD"
+                                           FontFamily="Consolas"
+                                           FontSize="13"
+                                           Margin="0,1"/>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </Border>
+        </StackPanel>
+    </Grid>
+</Window>
