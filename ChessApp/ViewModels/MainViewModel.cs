@@ -1,9 +1,11 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
+using System.Windows;
 using System.Windows.Input;
 using ChessApp.Logic;
 using ChessApp.Models;
+using ChessApp.Views;
 
 namespace ChessApp.ViewModels;
 
@@ -13,13 +15,17 @@ public class MainViewModel : INotifyPropertyChanged
     private SquareViewModel? _selectedSquare;
     private List<Move> _legalMoves = [];
     private Move? _lastMove;
+    private readonly Stack<Move?> _lastMoveHistory = new();
+    private bool _isFlipped = false;
 
-    // Board is displayed rank 8 → 1 (top to bottom), file a → h (left to right)
+    // Board squares — order determined by BuildSquares() orientation
     public ObservableCollection<SquareViewModel> Squares { get; } = [];
     public ObservableCollection<string> MoveHistory { get; } = [];
 
     public ICommand SquareClickCommand { get; }
     public ICommand NewGameCommand { get; }
+    public ICommand UndoCommand { get; }
+    public ICommand FlipBoardCommand { get; }
 
     private string _statusText = "White to move";
     public string StatusText
@@ -28,10 +34,14 @@ public class MainViewModel : INotifyPropertyChanged
         set { _statusText = value; OnPropertyChanged(); }
     }
 
+    public bool CanUndo => _engine.CanUndo;
+
     public MainViewModel()
     {
         SquareClickCommand = new RelayCommand<SquareViewModel>(OnSquareClick);
         NewGameCommand     = new RelayCommand(OnNewGame);
+        UndoCommand        = new RelayCommand(OnUndo, () => _engine.CanUndo);
+        FlipBoardCommand   = new RelayCommand(OnFlipBoard);
 
         _engine.StateChanged += Refresh;
         BuildSquares();
@@ -40,9 +50,20 @@ public class MainViewModel : INotifyPropertyChanged
 
     private void BuildSquares()
     {
-        for (var rank = 7; rank >= 0; rank--)
-            for (var file = 0; file < 8; file++)
-                Squares.Add(new SquareViewModel(new Square(file, rank)));
+        if (_isFlipped)
+        {
+            // Black's perspective: rank 0→7 (rank 1 at top), file 7→0 (h-file at left)
+            for (var rank = 0; rank < 8; rank++)
+                for (var file = 7; file >= 0; file--)
+                    Squares.Add(new SquareViewModel(new Square(file, rank)));
+        }
+        else
+        {
+            // White's perspective: rank 7→0 (rank 8 at top), file 0→7 (a-file at left)
+            for (var rank = 7; rank >= 0; rank--)
+                for (var file = 0; file < 8; file++)
+                    Squares.Add(new SquareViewModel(new Square(file, rank)));
+        }
     }
 
     private SquareViewModel Sq(Square s) => Squares.First(sq => sq.Square == s);
@@ -53,10 +74,10 @@ public class MainViewModel : INotifyPropertyChanged
 
         foreach (var sq in Squares)
         {
-            sq.Piece       = board[sq.Square];
-            sq.IsSelected  = false;
+            sq.Piece         = board[sq.Square];
+            sq.IsSelected    = false;
             sq.IsLegalTarget = false;
-            sq.IsLastMove  = _lastMove != null && (sq.Square == _lastMove.From || sq.Square == _lastMove.To);
+            sq.IsLastMove    = _lastMove != null && (sq.Square == _lastMove.From || sq.Square == _lastMove.To);
         }
 
         MoveHistory.Clear();
@@ -76,6 +97,8 @@ public class MainViewModel : INotifyPropertyChanged
             GameStatus.InProgress => $"{_engine.State.CurrentTurn} to move",
             _ => ""
         };
+
+        OnPropertyChanged(nameof(CanUndo));
     }
 
     private void OnSquareClick(SquareViewModel? vm)
@@ -100,9 +123,24 @@ public class MainViewModel : INotifyPropertyChanged
         else
         {
             // Attempt to move
-            var move = _legalMoves.FirstOrDefault(m => m.To == vm.Square);
-            if (move != null)
+            var candidateMoves = _legalMoves.Where(m => m.To == vm.Square).ToList();
+            if (candidateMoves.Count > 0)
             {
+                Move move;
+
+                // Detect promotion: any candidate has a PromotionPiece value
+                if (candidateMoves.Any(m => m.PromotionPiece.HasValue))
+                {
+                    var chosen = PromotionDialog.Show(Application.Current.MainWindow!, _engine.State.CurrentTurn);
+                    move = candidateMoves.First(m => m.PromotionPiece == chosen);
+                }
+                else
+                {
+                    move = candidateMoves[0];
+                }
+
+                ClearSelection();
+                _lastMoveHistory.Push(_lastMove);
                 _lastMove = move;
                 _engine.TryApplyMove(move);
             }
@@ -143,7 +181,24 @@ public class MainViewModel : INotifyPropertyChanged
         _selectedSquare = null;
         _legalMoves = [];
         _lastMove = null;
+        _lastMoveHistory.Clear();
         _engine.NewGame();
+    }
+
+    private void OnUndo()
+    {
+        if (!_engine.CanUndo) return;
+        ClearSelection();
+        _lastMove = _lastMoveHistory.Count > 0 ? _lastMoveHistory.Pop() : null;
+        _engine.Undo();
+    }
+
+    private void OnFlipBoard()
+    {
+        _isFlipped = !_isFlipped;
+        Squares.Clear();
+        BuildSquares();
+        Refresh();
     }
 
     private static PieceColor Opponent(PieceColor c)

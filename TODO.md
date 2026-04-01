@@ -18,10 +18,10 @@
 - [x] New Game button
 
 ## v1.1 — Quality of Life
-- [ ] Promotion dialog (choose piece)
-- [ ] Undo last move
+- [x] Promotion dialog (choose piece)
+- [x] Undo last move
 - [ ] Save / load game (PGN format)
-- [ ] Flip board button
+- [x] Flip board button
 - [ ] Sound effects
 
 ## v1.2 — AI Opponent
